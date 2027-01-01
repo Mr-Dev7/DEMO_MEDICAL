@@ -28,6 +28,14 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   serverExternalPackages: ["bcryptjs", "exceljs", "qrcode"],
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
   async headers() {
     return [
       {
