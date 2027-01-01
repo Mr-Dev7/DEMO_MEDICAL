@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2027-01-02 (MD3 / Apple HIG Adaptive App Redesign & PWA Manifest)
+- Added reusable adaptive navigation primitives (`src/components/app-shell/AdaptiveAppComponents.tsx`): `MobileAppHeader`, fixed `MobileBottomNavigation` (5 primary destinations with active pill indicators & safe-area inset bottom padding), `MobileMoreDrawer` (bottom sheet with drag handle), and tablet `ResponsiveNavigationRail`.
+- Upgraded both `AdminShell` (`Home`, `Inventory`, `Stock`, `Reports`, `More` in `#087E8B`) and `SuperAdminShell` (`Overview`, `Stores`, `Verify`, `Analytics`, `More` in `#059669`) with mutually exclusive breakpoints (phones: bottom nav, tablets 640–1023px: MD3 navigation rail, desktop ≥1024px: collapsible sidebar).
+- Redesigned Pharmacy Admin Inventory (`/admin/inventory`) with mobile app-style medicine cards, thumbnails, availability badges, quick archive button, and floating `+` Add Medicine button above the bottom tab bar.
+- Added Web App Manifest (`src/app/manifest.ts` → `/manifest.webmanifest`, HTTP 200) for PWA installability.
+- Verified with Playwright across 21 viewports (`320px–2560px`): zero overflow, zero console errors, and mutually exclusive nav assertions passing.
+
 ## 0.2.1 — 2027-01-02 (Branding Update & 24-Viewport Responsive Pass)
 - Renamed primary demo pharmacy display name to **Velanture Demo Medical Store** (preserving slug `shree-ganesh-medical-lucknow`, tenant ID, QR URLs, and demo login credentials).
 - Added fluid `clamp()` typography, `100dvh`, safe-area insets, and `overflow-x: clip` in `src/app/globals.css`.
