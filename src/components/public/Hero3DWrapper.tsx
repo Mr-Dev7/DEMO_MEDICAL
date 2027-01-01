@@ -72,7 +72,7 @@ export function Hero3DWrapper() {
   );
 
   return (
-    <div className="relative h-[280px] sm:h-[340px] lg:h-[380px] w-full">
+    <div className="relative h-[clamp(220px,52vw,390px)] w-full">
       {enable3D && !contextLost ? (
         <SceneErrorBoundary fallback={fallback}>
           <Hero3DScene onContextLost={() => setContextLost(true)} />

@@ -294,7 +294,7 @@ function buildInitialDemoState(): DemoState {
     {
       id: p1Id,
       slug: "shree-ganesh-medical-lucknow",
-      name: "Shree Ganesh Medical Store",
+      name: "Velanture Demo Medical Store",
       type: "RETAIL",
       status: "ACTIVE",
       templateKey: "emerald-classic",
@@ -317,7 +317,7 @@ function buildInitialDemoState(): DemoState {
         postalCode: "226010",
         phone: "+91 522 000 0101",
         alternatePhone: null,
-        email: "contact@shreeganesh-demo.example",
+        email: "contact@velanturedemo-medical.example",
         openingHours: "Mon - Sat: 08:30 AM - 09:30 PM | Sun: 10:00 AM - 06:00 PM",
         mapUrl: "https://maps.google.com/?q=Gomti+Nagar+Lucknow+Uttar+Pradesh",
         licenceHolder: "Ramesh Kumar Verma (Demo)",

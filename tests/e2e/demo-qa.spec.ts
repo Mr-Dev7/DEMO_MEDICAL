@@ -80,7 +80,7 @@ test.describe("PharmaWeb Demo QA & Security", () => {
     await page.getByLabel("Password", { exact: true }).fill("DemoPharmacy@2027");
     await page.getByRole("button", { name: /Sign In to Dashboard/i }).click();
     await expect(page).toHaveURL(/\/admin\/dashboard/);
-    await expect(page.getByRole("heading", { name: /Shree Ganesh Medical Store/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Velanture Demo Medical Store/i })).toBeVisible();
 
     // Add a new medicine via UI
     await page.goto("/admin/inventory/add");

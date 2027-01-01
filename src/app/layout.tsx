@@ -10,7 +10,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "PharmaWeb by Velanture | Pharmacy Transparency & Management Platform",
+  title: "Velanture Demo Medical Store | PharmaWeb by Velanture",
   description:
     "Multi-tenant pharmacy website, drug licence & pharmacist disclosure, stock transparency, and compliance management platform by Velanture.",
 };
