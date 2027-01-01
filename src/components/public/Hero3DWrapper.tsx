@@ -46,6 +46,7 @@ function canUseWebGL(): boolean {
 
 export function Hero3DWrapper() {
   const [enable3D, setEnable3D] = useState(false);
+  const [contextLost, setContextLost] = useState(false);
 
   useEffect(() => {
     const id = requestAnimationFrame(() => {
@@ -72,9 +73,9 @@ export function Hero3DWrapper() {
 
   return (
     <div className="relative h-[280px] sm:h-[340px] lg:h-[380px] w-full">
-      {enable3D ? (
+      {enable3D && !contextLost ? (
         <SceneErrorBoundary fallback={fallback}>
-          <Hero3DScene />
+          <Hero3DScene onContextLost={() => setContextLost(true)} />
         </SceneErrorBoundary>
       ) : (
         fallback
