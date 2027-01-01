@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: pharmaweb-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev_password_change_me}
+      MYSQL_DATABASE: pharmaweb
+      MYSQL_USER: pharmaweb
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change_me_local_password}
+    ports:
+      - "3307:3306"
+    volumes:
+      - pharmaweb_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root_dev_password_change_me}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pharmaweb_mysql_data:

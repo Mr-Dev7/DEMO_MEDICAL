@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PharmaWeb Platform (by Velanture)
 
-## Getting Started
+Production-grade, multi-tenant pharmacy website, transparency, and management platform built with **Next.js App Router (16.5)**, **React 19**, **TypeScript**, **Tailwind CSS**, **Prisma ORM**, and **MySQL 8+**.
 
-First, run the development server:
+> **Important:** PharmaWeb is an **informational compliance and management platform**, not an e-pharmacy. Online medicine ordering and prescription uploads are intentionally excluded. Sample pharmacies, licence numbers, and pharmacist profiles are fictional demonstration data.
+
+## Quick Start
 
 ```bash
+# 1. Install dependencies
+npm install --legacy-peer-deps
+
+# 2. Configure environment
+cp .env.example .env
+# Edit .env with your MySQL 8+ DATABASE_URL and strong SESSION_SECRET
+
+# 3. Optional: start local MySQL 8 via Docker (port 3307)
+docker compose up -d
+
+# 4. Generate Prisma client, apply migrations, and seed demo data
+npx prisma generate
+npx prisma migrate deploy
+npm run db:seed
+
+# 5. Start development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Demo Seed Accounts (Development Only)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Role | Email | Password | Tenant |
+| --- | --- | --- | --- |
+| Super-Admin | `superadmin@velanture.example` | `VelantureAdmin@2027` | Velanture Platform |
+| Pharmacy Owner (Lucknow) | `owner.lucknow@pharmaweb.example` | `DemoPharmacy@2027` | `shree-ganesh-medical-lucknow` |
+| Pharmacy Owner (Varanasi Hospital) | `owner.varanasi@pharmaweb.example` | `DemoPharmacy@2027` | `arogya-care-hospital-varanasi` (PTR/PTC enabled) |
+| Pharmacy Owner (Kanpur) | `owner.kanpur@pharmaweb.example` | `DemoPharmacy@2027` | `kisan-seva-pharma-kanpur` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Change or remove all demo accounts before any production deployment.**
 
-## Learn More
+## Connecting to a Private GitHub Repository
 
-To learn more about Next.js, take a look at the following resources:
+`gh` CLI was not installed in the initialization environment, so Git was initialized locally with `main`, `develop`, and feature branches. To push to a private GitHub repository:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+# Create an empty private repo named pharmaweb-platform on GitHub, then:
+git remote add origin https://github.com/<your-org-or-user>/pharmaweb-platform.git
+git push -u origin main
+git push -u origin develop
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Enable branch protection on `main` (require PR reviews + CI status checks) in GitHub repository settings.
 
-## Deploy on Vercel
+## Key Scripts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run dev` — Start development server
+- `npm run build` — Production build
+- `npm run lint` — ESLint check
+- `npm run typecheck` — TypeScript strict check
+- `npm test` — Vitest unit & security tests
+- `npm run test:e2e` — Playwright E2E tests
+- `npm run db:validate` — Validate Prisma schema
+- `npm run db:migrate` — Apply MySQL migrations
+- `npm run db:seed` — Seed fictional UP demo pharmacies

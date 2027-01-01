@@ -1,0 +1,533 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum PharmacyType {
+  RETAIL
+  HOSPITAL
+  WHOLESALE
+}
+
+enum PharmacyStatus {
+  ACTIVE
+  INACTIVE
+  PENDING_VERIFICATION
+  SUSPENDED
+}
+
+enum VerificationStatus {
+  PENDING
+  UNDER_REVIEW
+  VERIFIED
+  REJECTED
+  EXPIRED
+}
+
+enum StockAvailabilityStatus {
+  IN_STOCK
+  LOW_STOCK
+  OUT_OF_STOCK
+  ON_ORDER
+}
+
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum NotificationType {
+  STOCK_UPDATE_REMINDER
+  LOW_STOCK_ALERT
+  EXPIRY_ALERT
+  VERIFICATION_UPDATE
+  SYSTEM_NOTICE
+}
+
+enum UserRoleScope {
+  PLATFORM
+  TENANT
+}
+
+// ============================================================================
+// TENANT / PHARMACY
+// ============================================================================
+
+model Pharmacy {
+  id                  String         @id @default(uuid())
+  slug                String         @unique @db.VarChar(120)
+  name                String         @db.VarChar(200)
+  type                PharmacyType   @default(RETAIL)
+  status              PharmacyStatus @default(PENDING_VERIFICATION)
+  customDomain        String?        @unique @db.VarChar(255)
+  subdomain           String?        @unique @db.VarChar(120)
+  templateKey         String         @default("emerald-classic") @db.VarChar(80)
+  brandPrimaryColor   String         @default("#047857") @db.VarChar(20)
+  brandAccentColor    String         @default("#0f766e") @db.VarChar(20)
+  isDemo              Boolean        @default(false)
+  priceDisclosureEnabled Boolean     @default(false)
+  weeklyReminderEnabled  Boolean     @default(true)
+  reminderDayOfWeek      Int         @default(1) // 0=Sun .. 6=Sat
+  lastPublishedAt     DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  deletedAt           DateTime?
+
+  profile             PharmacyProfile?
+  branches            PharmacyBranch[]
+  licences            DrugLicence[]
+  pharmacists         Pharmacist[]
+  users               User[]
+  medicines           Medicine[]
+  inventoryItems      InventoryItem[]
+  publications        StockPublication[]
+  priceDisclosures    PriceDisclosure[]
+  verifications       Verification[]
+  qrCodes             QRCode[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+
+  @@index([status])
+  @@index([slug])
+  @@index([deletedAt])
+}
+
+model PharmacyBranch {
+  id           String    @id @default(uuid())
+  pharmacyId   String
+  code         String    @db.VarChar(40)
+  name         String    @db.VarChar(180)
+  addressLine1 String    @db.VarChar(255)
+  addressLine2 String?   @db.VarChar(255)
+  city         String    @db.VarChar(100)
+  state        String    @default("Uttar Pradesh") @db.VarChar(100)
+  postalCode   String    @db.VarChar(12)
+  phone        String?   @db.VarChar(30)
+  isPrimary    Boolean   @default(false)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  pharmacy     Pharmacy  @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  inventory    InventoryItem[]
+
+  @@unique([pharmacyId, code])
+  @@index([pharmacyId])
+}
+
+model PharmacyProfile {
+  id              String   @id @default(uuid())
+  pharmacyId      String   @unique
+  tagline         String?  @db.VarChar(220)
+  description     String?  @db.Text
+  addressLine1    String   @db.VarChar(255)
+  addressLine2    String?  @db.VarChar(255)
+  city            String   @db.VarChar(100)
+  district        String?  @db.VarChar(100)
+  state           String   @default("Uttar Pradesh") @db.VarChar(100)
+  postalCode      String   @db.VarChar(12)
+  phone           String   @db.VarChar(30)
+  alternatePhone  String?  @db.VarChar(30)
+  email           String   @db.VarChar(180)
+  openingHours    String   @db.Text // JSON or formatted text schedule
+  mapUrl          String?  @db.VarChar(500)
+  logoUrl         String?  @db.VarChar(500)
+  licenceHolder   String   @db.VarChar(180)
+  updatedAt       DateTime @updatedAt
+  createdAt       DateTime @default(now())
+
+  pharmacy        Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+}
+
+model DrugLicence {
+  id                 String             @id @default(uuid())
+  pharmacyId         String
+  licenceNumber      String             @db.VarChar(120)
+  licenceType        String             @db.VarChar(100) // e.g., Form 20, Form 21
+  holderName         String             @db.VarChar(180)
+  issuingAuthority   String             @db.VarChar(200)
+  validFrom          DateTime
+  validUntil         DateTime
+  verificationStatus VerificationStatus @default(PENDING)
+  isPrimary          Boolean            @default(false)
+  notes              String?            @db.Text
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  pharmacy           Pharmacy           @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+
+  @@unique([pharmacyId, licenceNumber])
+  @@index([pharmacyId])
+  @@index([validUntil])
+}
+
+model Pharmacist {
+  id                 String             @id @default(uuid())
+  pharmacyId         String
+  fullName           String             @db.VarChar(180)
+  registrationNumber String             @db.VarChar(120)
+  registrationCouncil String            @db.VarChar(180)
+  registrationState  String             @default("Uttar Pradesh") @db.VarChar(100)
+  qualification      String?            @db.VarChar(150)
+  photoUrl           String?            @db.VarChar(500)
+  bio                String?            @db.Text
+  verificationStatus VerificationStatus @default(PENDING)
+  isActive           Boolean            @default(true)
+  isPrimary          Boolean            @default(false)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  pharmacy           Pharmacy           @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  documents          PharmacistDocument[]
+
+  @@unique([pharmacyId, registrationNumber])
+  @@index([pharmacyId, isActive])
+}
+
+model PharmacistDocument {
+  id           String     @id @default(uuid())
+  pharmacistId String
+  documentType String     @db.VarChar(80)
+  fileName     String     @db.VarChar(255)
+  storageKey   String     @db.VarChar(500)
+  mimeType     String     @db.VarChar(100)
+  sizeBytes    Int
+  uploadedAt   DateTime   @default(now())
+
+  pharmacist   Pharmacist @relation(fields: [pharmacistId], references: [id], onDelete: Cascade)
+
+  @@index([pharmacistId])
+}
+
+// ============================================================================
+// AUTH, RBAC & SESSIONS
+// ============================================================================
+
+model User {
+  id              String    @id @default(uuid())
+  pharmacyId      String?   // null for Velanture platform super-admins
+  email           String    @unique @db.VarChar(180)
+  passwordHash    String    @db.VarChar(255)
+  fullName        String    @db.VarChar(160)
+  phone           String?   @db.VarChar(30)
+  isActive        Boolean   @default(true)
+  mfaEnabled      Boolean   @default(false)
+  mfaSecretEnc    String?   @db.VarChar(255)
+  lastLoginAt     DateTime?
+  failedAttempts  Int       @default(0)
+  lockedUntil     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+
+  pharmacy        Pharmacy? @relation(fields: [pharmacyId], references: [id], onDelete: SetNull)
+  userRoles       UserRole[]
+  sessions        Session[]
+  resetTokens     PasswordResetToken[]
+  publications    StockPublication[]
+  auditLogs       AuditLog[]
+
+  @@index([pharmacyId])
+  @@index([email])
+}
+
+model Role {
+  id          String        @id @default(uuid())
+  name        String        @unique @db.VarChar(60) // SUPER_ADMIN, PHARMACY_OWNER, PHARMACY_STAFF, PHARMACIST
+  description String?       @db.VarChar(255)
+  scope       UserRoleScope @default(TENANT)
+  createdAt   DateTime      @default(now())
+
+  userRoles   UserRole[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String           @id @default(uuid())
+  code        String           @unique @db.VarChar(100) // e.g., inventory.write
+  description String?          @db.VarChar(255)
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model UserRole {
+  userId     String
+  roleId     String
+  assignedAt DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model Session {
+  id         String    @id @default(uuid())
+  userId     String
+  tokenHash  String    @unique @db.VarChar(128) // SHA-256 hash of opaque cookie token
+  ipAddress  String?   @db.VarChar(64)
+  userAgent  String?   @db.VarChar(300)
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique @db.VarChar(128)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ============================================================================
+// CATALOG & INVENTORY
+// ============================================================================
+
+model MedicineCategory {
+  id          String     @id @default(uuid())
+  name        String     @unique @db.VarChar(100)
+  slug        String     @unique @db.VarChar(100)
+  description String?    @db.VarChar(255)
+  sortOrder   Int        @default(0)
+  medicines   Medicine[]
+}
+
+model Manufacturer {
+  id        String     @id @default(uuid())
+  name      String     @unique @db.VarChar(180)
+  country   String?    @db.VarChar(100)
+  medicines Medicine[]
+}
+
+model Medicine {
+  id             String            @id @default(uuid())
+  pharmacyId     String
+  categoryId     String?
+  manufacturerId String?
+  slug           String            @db.VarChar(180)
+  name           String            @db.VarChar(200)
+  brandName      String            @db.VarChar(180)
+  genericName    String            @db.VarChar(220)
+  composition    String?           @db.Text
+  dosageForm     String?           @db.VarChar(80)  // Tablet, Syrup, Capsule, etc.
+  strength       String?           @db.VarChar(80)  // 500mg, 5ml, etc.
+  packSize       String?           @db.VarChar(80)  // Strip of 10, 100ml Bottle
+  description    String?           @db.Text
+  isArchived     Boolean           @default(false)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  pharmacy       Pharmacy          @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  category       MedicineCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  manufacturer   Manufacturer?     @relation(fields: [manufacturerId], references: [id], onDelete: SetNull)
+  inventoryItems InventoryItem[]
+  publicationItems StockPublicationItem[]
+  priceDisclosures PriceDisclosure[]
+
+  @@unique([pharmacyId, slug])
+  @@index([pharmacyId, isArchived])
+  @@index([pharmacyId, name])
+  @@index([pharmacyId, genericName])
+  @@index([categoryId])
+}
+
+model InventoryItem {
+  id                 String                  @id @default(uuid())
+  pharmacyId         String
+  branchId           String?
+  medicineId         String
+  // Private internal fields — NEVER returned on public APIs
+  batchNumber        String?                 @db.VarChar(80)
+  expiryDate         DateTime?
+  internalQuantity   Int                     @default(0)
+  lowStockThreshold  Int                     @default(10)
+  purchaseCost       Decimal?                @db.Decimal(12, 2)
+  mrp                Decimal?                @db.Decimal(12, 2)
+  // Controlled public disclosure fields
+  availabilityStatus StockAvailabilityStatus @default(OUT_OF_STOCK)
+  publicQuantity     Int?
+  isPublicVisible    Boolean                 @default(true)
+  notes              String?                 @db.Text
+  lastUpdatedAt      DateTime                @default(now())
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+
+  pharmacy           Pharmacy                @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  branch             PharmacyBranch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  medicine           Medicine                @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+
+  @@index([pharmacyId, availabilityStatus])
+  @@index([pharmacyId, isPublicVisible])
+  @@index([pharmacyId, expiryDate])
+  @@index([medicineId])
+}
+
+model StockPublication {
+  id            String                 @id @default(uuid())
+  pharmacyId    String
+  publishedById String?
+  status        PublicationStatus      @default(DRAFT)
+  summary       String?                @db.Text
+  totalItems    Int                    @default(0)
+  inStockCount  Int                    @default(0)
+  lowStockCount Int                    @default(0)
+  outStockCount Int                    @default(0)
+  publishedAt   DateTime?
+  createdAt     DateTime               @default(now())
+
+  pharmacy      Pharmacy               @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  publishedBy   User?                  @relation(fields: [publishedById], references: [id], onDelete: SetNull)
+  items         StockPublicationItem[]
+
+  @@index([pharmacyId, status, publishedAt])
+}
+
+model StockPublicationItem {
+  id                 String                  @id @default(uuid())
+  publicationId      String
+  medicineId         String
+  medicineName       String                  @db.VarChar(200)
+  brandName          String                  @db.VarChar(180)
+  genericName        String                  @db.VarChar(220)
+  categoryName       String?                 @db.VarChar(100)
+  dosageForm         String?                 @db.VarChar(80)
+  strength           String?                 @db.VarChar(80)
+  packSize           String?                 @db.VarChar(80)
+  availabilityStatus StockAvailabilityStatus
+  publicQuantity     Int?
+
+  publication        StockPublication        @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  medicine           Medicine                @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+
+  @@index([publicationId])
+  @@index([medicineId])
+}
+
+// Conditional Hospital Pharmacy Price Disclosure (PTR / PTC)
+model PriceDisclosure {
+  id               String    @id @default(uuid())
+  pharmacyId       String
+  medicineId       String?
+  manufacturerName String    @db.VarChar(180)
+  brandName        String    @db.VarChar(180)
+  genericName      String    @db.VarChar(220)
+  strength         String?   @db.VarChar(80)
+  packSize         String?   @db.VarChar(80)
+  ptr              Decimal   @db.Decimal(12, 2) // Price to Retailer
+  ptc              Decimal   @db.Decimal(12, 2) // Price to Consumer / Patient
+  effectiveDate    DateTime
+  isPublicVisible  Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  pharmacy         Pharmacy  @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  medicine         Medicine? @relation(fields: [medicineId], references: [id], onDelete: SetNull)
+
+  @@index([pharmacyId, isPublicVisible])
+  @@index([effectiveDate])
+}
+
+// ============================================================================
+// VERIFICATION, QR, NOTIFICATIONS, AUDIT & SETTINGS
+// ============================================================================
+
+model Verification {
+  id           String             @id @default(uuid())
+  pharmacyId   String
+  entityType   String             @db.VarChar(60) // PHARMACY, LICENCE, PHARMACIST
+  entityId     String             @db.VarChar(64)
+  status       VerificationStatus @default(PENDING)
+  reviewedById String?
+  reviewNotes  String?            @db.Text
+  reviewedAt   DateTime?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  pharmacy     Pharmacy           @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+
+  @@index([pharmacyId, status])
+}
+
+model QRCode {
+  id         String   @id @default(uuid())
+  pharmacyId String   @unique
+  targetUrl  String   @db.VarChar(500)
+  label      String   @default("Scan to view pharmacy information") @db.VarChar(160)
+  scanCount  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  pharmacy   Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id         String           @id @default(uuid())
+  pharmacyId String?
+  type       NotificationType
+  title      String           @db.VarChar(180)
+  message    String           @db.Text
+  isRead     Boolean          @default(false)
+  createdAt  DateTime         @default(now())
+
+  pharmacy   Pharmacy?        @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+
+  @@index([pharmacyId, isRead])
+}
+
+model AuditLog {
+  id          String    @id @default(uuid())
+  pharmacyId  String?
+  userId      String?
+  actorEmail  String?   @db.VarChar(180)
+  action      String    @db.VarChar(120)
+  entityType  String    @db.VarChar(80)
+  entityId    String?   @db.VarChar(64)
+  metadata    Json?
+  ipAddress   String?   @db.VarChar(64)
+  createdAt   DateTime  @default(now())
+
+  pharmacy    Pharmacy? @relation(fields: [pharmacyId], references: [id], onDelete: SetNull)
+  user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([pharmacyId, createdAt])
+  @@index([userId, createdAt])
+  @@index([action])
+}
+
+model SystemSetting {
+  id          String   @id @default(uuid())
+  key         String   @unique @db.VarChar(120)
+  value       Json
+  description String?  @db.VarChar(255)
+  updatedAt   DateTime @updatedAt
+}
