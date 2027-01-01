@@ -38,10 +38,20 @@ export interface ExplorerMedicine {
   lastUpdatedAt: string;
 }
 
-function MedicineImage({ categoryName, dosageForm, alt }: { categoryName: string | null; dosageForm: string | null; alt: string }) {
+function MedicineImage({
+  categoryName,
+  dosageForm,
+  availabilityStatus,
+  alt,
+}: {
+  categoryName: string | null;
+  dosageForm: string | null;
+  availabilityStatus: string;
+  alt: string;
+}) {
   const [src, setSrc] = useState(() => getMedicineImage(categoryName, dosageForm));
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F3F8FA] border-b border-[#DCE7EE]">
+    <div className="relative aspect-square w-full overflow-hidden bg-[#F3F8FA] border-b border-[#DCE7EE]">
       <img
         src={src}
         alt={alt}
@@ -51,8 +61,11 @@ function MedicineImage({ categoryName, dosageForm, alt }: { categoryName: string
         }}
         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
       />
-      <span className="absolute bottom-2 left-2 rounded-md bg-white/90 px-2 py-0.5 text-[10px] font-medium text-[#64748B] backdrop-blur-xs border border-[#DCE7EE]">
-        Illustrative image
+      <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 scale-[0.82] sm:scale-95 origin-top-left">
+        <StatusBadge status={availabilityStatus} />
+      </div>
+      <span className="absolute bottom-1.5 left-1.5 rounded bg-white/90 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium text-[#64748B] backdrop-blur-xs border border-[#DCE7EE]">
+        Illustrative
       </span>
     </div>
   );
@@ -242,14 +255,15 @@ export function MedicineExplorer({
         </div>
       </Card>
 
-      {/* Mobile Filter Drawer */}
+      {/* Mobile Filter Bottom Sheet */}
       {mobileFiltersOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-[#102A43]/50" onClick={() => setMobileFiltersOpen(false)} />
-          <div className="relative ml-auto flex h-full w-full max-w-xs flex-col bg-white p-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex flex-col justify-end lg:hidden" role="dialog" aria-modal="true" aria-label="Filter Medicines">
+          <div className="fixed inset-0 bg-[#102A43]/55 backdrop-blur-[2px]" onClick={() => setMobileFiltersOpen(false)} />
+          <div className="relative z-10 flex max-h-[82dvh] w-full flex-col rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300" />
             <div className="flex items-center justify-between border-b border-[#DCE7EE] pb-3">
               <h3 className="font-bold text-[#102A43]">Filter Medicines</h3>
-              <button onClick={() => setMobileFiltersOpen(false)} className="rounded-lg p-1.5 hover:bg-[#F3F8FA]">
+              <button onClick={() => setMobileFiltersOpen(false)} aria-label="Close filters" className="rounded-lg p-1.5 hover:bg-[#F3F8FA]">
                 <X className="h-5 w-5 text-[#102A43]" />
               </button>
             </div>
@@ -316,58 +330,46 @@ export function MedicineExplorer({
           <Button variant="secondary" size="sm" onClick={resetFilters}>Clear Filters</Button>
         </Card>
       ) : view === "grid" ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
           {paginated.map((med) => (
-            <Link key={med.id} href={`/medicines/${med.slug}`} className="group block">
-              <Card className="h-full overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-[#087E8B]/50 hover:shadow-[0_12px_28px_rgba(8,126,139,0.12)]">
+            <Link key={med.id} href={`/medicines/${med.slug}`} className="group block min-w-0">
+              <Card className="h-full overflow-hidden flex flex-col rounded-xl sm:rounded-2xl transition-all duration-200 hover:-translate-y-0.5 hover:border-[#087E8B]/50 hover:shadow-[0_12px_28px_rgba(8,126,139,0.12)]">
                 <MedicineImage
                   categoryName={med.categoryName}
                   dosageForm={med.dosageForm}
+                  availabilityStatus={med.availabilityStatus}
                   alt={`Illustrative photograph representing ${med.categoryName || "medicine"} category`}
                 />
-                <div className="p-5 flex-1 flex flex-col">
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <Badge variant="teal" className="text-[11px]">{med.categoryName || "General"}</Badge>
-                    <StatusBadge status={med.availabilityStatus} />
-                  </div>
-                  <h3 className="text-base font-bold text-[#102A43] group-hover:text-[#087E8B] transition-colors leading-snug">
-                    {med.name}
-                  </h3>
-                  <p className="mt-0.5 text-xs font-medium text-[#059669]">{med.brandName}</p>
-
-                  <dl className="mt-3 space-y-1.5 text-xs text-[#64748B] flex-1">
-                    <div className="flex justify-between gap-2">
-                      <dt className="shrink-0">Generic:</dt>
-                      <dd className="text-right font-medium text-[#102A43] truncate">{med.genericName}</dd>
-                    </div>
-                    {med.strength && (
-                      <div className="flex justify-between gap-2">
-                        <dt>Strength:</dt>
-                        <dd className="font-medium text-[#102A43]">{med.strength}</dd>
-                      </div>
-                    )}
-                    {med.packSize && (
-                      <div className="flex justify-between gap-2">
-                        <dt>Pack Size:</dt>
-                        <dd className="font-medium text-[#102A43]">{med.packSize}</dd>
-                      </div>
+                <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2 min-w-0">
+                  <div className="min-w-0 space-y-1">
+                    <h3 className="text-[12px] sm:text-sm font-bold text-[#102A43] group-hover:text-[#087E8B] transition-colors leading-snug line-clamp-2">
+                      {med.name}
+                    </h3>
+                    <p className="text-[11px] text-[#64748B] line-clamp-2 leading-tight">
+                      {med.genericName}
+                    </p>
+                    {(med.strength || med.packSize) && (
+                      <p className="text-[10px] sm:text-[11px] font-semibold text-[#087E8B] truncate">
+                        {[med.strength, med.packSize].filter(Boolean).join(" · ")}
+                      </p>
                     )}
                     {med.manufacturerName && (
-                      <div className="flex items-center justify-between gap-2 pt-1">
-                        <dt className="inline-flex items-center gap-1 shrink-0"><Building2 className="h-3 w-3" /> Mfr:</dt>
-                        <dd className="truncate text-[#102A43]">{med.manufacturerName}</dd>
-                      </div>
+                      <p className="hidden sm:flex items-center gap-1 text-[10px] text-[#64748B] truncate pt-0.5">
+                        <Building2 className="h-3 w-3 shrink-0" />
+                        <span className="truncate">{med.manufacturerName}</span>
+                      </p>
                     )}
-                  </dl>
+                  </div>
 
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#DCE7EE] pt-3 text-[11px] text-[#64748B]">
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5 text-[#087E8B]" />
-                      {formatDateTime(med.lastUpdatedAt)}
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-[#087E8B] group-hover:translate-x-0.5 transition-transform">
-                      Details <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
+                  <div className="space-y-1.5 pt-2 border-t border-[#DCE7EE]">
+                    <div className="hidden sm:flex items-center gap-1 text-[10px] text-[#64748B]">
+                      <Clock className="h-3 w-3 text-[#087E8B] shrink-0" />
+                      <span className="truncate">{formatDateTime(med.lastUpdatedAt)}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-1 rounded-lg bg-[#E6F7F2]/70 px-2.5 py-1.5 text-[11px] font-bold text-[#087E8B] group-hover:bg-[#087E8B] group-hover:text-white transition-colors">
+                      <span>View Details</span>
+                      <ArrowRight className="h-3 w-3 shrink-0" />
+                    </div>
                   </div>
                 </div>
               </Card>

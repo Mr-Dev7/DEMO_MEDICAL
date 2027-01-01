@@ -297,32 +297,36 @@ export default async function HomePage() {
             ))}
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {medicines.slice(0, 6).map((med) => (
-              <Link key={med.id} href={`/medicines/${med.slug}`} className="group">
-                <Card className="h-full overflow-hidden flex flex-col transition-all hover:-translate-y-0.5 hover:border-[#087E8B]/50">
-                  <div className="aspect-[16/10] w-full overflow-hidden bg-[#F3F8FA] border-b border-[#DCE7EE]">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {medicines.slice(0, 8).map((med) => (
+              <Link key={med.id} href={`/medicines/${med.slug}`} className="group min-w-0">
+                <Card className="h-full overflow-hidden flex flex-col rounded-xl sm:rounded-2xl transition-all hover:-translate-y-0.5 hover:border-[#087E8B]/50">
+                  <div className="relative aspect-square w-full overflow-hidden bg-[#F3F8FA] border-b border-[#DCE7EE]">
                     <img
                       src={getMedicineImage(med.categoryName, med.dosageForm)}
                       alt={`Illustrative photograph for ${med.categoryName || "medicine"}`}
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
+                    <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 scale-[0.82] sm:scale-95 origin-top-left">
+                      <StatusBadge status={med.availabilityStatus} />
+                    </div>
                   </div>
-                  <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                    <div>
-                      <div className="flex items-start justify-between gap-2 mb-1.5">
-                        <span className="text-[11px] font-semibold text-[#087E8B]">{med.categoryName || "General"}</span>
-                        <StatusBadge status={med.availabilityStatus} />
-                      </div>
-                      <h3 className="font-bold text-[#102A43] group-hover:text-[#087E8B] transition-colors">
+                  <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2 min-w-0">
+                    <div className="min-w-0 space-y-0.5">
+                      <h3 className="font-bold text-[12px] sm:text-sm text-[#102A43] group-hover:text-[#087E8B] transition-colors line-clamp-2 leading-snug">
                         {med.name}
                       </h3>
-                      <p className="text-xs text-[#64748B] mt-0.5">{med.genericName}</p>
+                      <p className="text-[11px] text-[#64748B] line-clamp-2 leading-tight">{med.genericName}</p>
+                      {(med.strength || med.packSize) && (
+                        <p className="text-[10px] font-medium text-[#087E8B] truncate pt-0.5">
+                          {[med.strength, med.packSize].filter(Boolean).join(" · ")}
+                        </p>
+                      )}
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-[#64748B] pt-2 border-t border-[#DCE7EE]">
-                      <span>{med.brandName}</span>
-                      <span>{med.packSize || ""}</span>
+                    <div className="flex items-center justify-between gap-1 pt-2 border-t border-[#DCE7EE] text-[10px] sm:text-xs font-semibold text-[#087E8B]">
+                      <span>View Details</span>
+                      <ArrowRight className="h-3 w-3 shrink-0" />
                     </div>
                   </div>
                 </Card>
