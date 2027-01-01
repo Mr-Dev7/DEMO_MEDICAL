@@ -65,16 +65,16 @@ export function PublicNavbar({
           </span>
         </div>
       )}
-      <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-3 min-w-0 group">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#087E8B] to-[#059669] text-white shadow-[0_3px_10px_rgba(8,126,139,0.28)]">
+      <div className="mx-auto flex h-16 sm:h-[68px] max-w-[1440px] items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0 group flex-1 lg:flex-initial">
+          <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#087E8B] to-[#059669] text-white shadow-[0_3px_10px_rgba(8,126,139,0.28)]">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm sm:text-[15px] font-bold text-[#102A43] leading-tight group-hover:text-[#087E8B] transition-colors">
+            <p className="truncate text-[13px] sm:text-[15px] font-bold text-[#102A43] leading-tight group-hover:text-[#087E8B] transition-colors">
               {pharmacy.name}
             </p>
-            <p className="text-[11px] text-[#059669] font-semibold leading-tight tracking-wide">
+            <p className="truncate text-[10px] sm:text-[11px] text-[#059669] font-semibold leading-tight tracking-wide">
               {t(locale, "brandSub")}
             </p>
           </div>

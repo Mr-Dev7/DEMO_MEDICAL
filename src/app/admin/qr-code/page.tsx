@@ -91,8 +91,12 @@ export default function AdminQrCodePage() {
             )}
           </div>
 
-          <div className="my-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <img src={data.dataUrl} alt={`QR code for ${data.pharmacy.name}`} className={posterSize === "A4" ? "h-64 w-64" : "h-48 w-48"} />
+          <div className="my-6 rounded-2xl border border-[#DCE7EE] bg-white p-3 sm:p-4 shadow-xs">
+            <img
+              src={data.dataUrl}
+              alt={`QR code for ${data.pharmacy.name}`}
+              className={posterSize === "A4" ? "h-44 w-44 sm:h-64 sm:w-64" : "h-40 w-40 sm:h-48 sm:w-48"}
+            />
           </div>
 
           <div className="space-y-2">
