@@ -152,4 +152,52 @@ test.describe("PharmaWeb Demo QA & Security", () => {
     expect(pngRes.status()).toBe(200);
     expect(pngRes.headers()["content-type"]).toBe("image/png");
   });
+
+  test("3D hero renders offline with zero HDR fetches, zero Clock warnings, and zero page errors", async ({ page }) => {
+    const consoleWarnings: string[] = [];
+    const pageErrors: string[] = [];
+    const failedRequests: string[] = [];
+
+    // Block all external network requests to simulate offline / strict CSP
+    await page.route("**/*", (route) => {
+      const url = route.request().url();
+      if (url.startsWith("http://127.0.0.1") || url.startsWith("http://localhost") || url.startsWith("data:") || url.startsWith("blob:")) {
+        return route.continue();
+      }
+      failedRequests.push(`EXTERNAL_BLOCKED: ${url}`);
+      return route.abort();
+    });
+
+    page.on("console", (msg) => {
+      if (msg.type() === "error" || /THREE\.Clock|potsdamer_platz|hdr/i.test(msg.text())) {
+        consoleWarnings.push(`[${msg.type()}] ${msg.text()}`);
+      }
+    });
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+    page.on("requestfailed", (req) => {
+      failedRequests.push(`${req.url()} -> ${req.failure()?.errorText}`);
+    });
+
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    await expect(page.locator("h1")).toBeVisible();
+    await page.waitForTimeout(2500);
+
+    expect(pageErrors, `Page errors: ${pageErrors.join("; ")}`).toEqual([]);
+    expect(
+      consoleWarnings.filter((w) => /THREE\.Clock|potsdamer_platz|hdr/i.test(w)),
+      `3D/HDR warnings: ${consoleWarnings.join("; ")}`,
+    ).toEqual([]);
+    expect(
+      failedRequests.filter((r) => /hdr|potsdamer|raw\.githack|jsdelivr/i.test(r)),
+      `Failed HDR requests: ${failedRequests.join("; ")}`,
+    ).toEqual([]);
+  });
+
+  test("3D hero respects prefers-reduced-motion with static SVG fallback", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.locator('img[src="/images/hero-fallback.svg"]')).toBeVisible();
+    await expect(page.locator("canvas")).toHaveCount(0);
+  });
 });
