@@ -1,5 +1,6 @@
 import { prisma } from "./db";
 import type { Prisma } from "@prisma/client";
+import { appendDemoAudit, isDemoDataMode } from "./demo-store";
 
 const REDACTED_KEYS = new Set([
   "password",
@@ -41,6 +42,20 @@ export interface AuditLogInput {
 }
 
 export async function writeAuditLog(entry: AuditLogInput): Promise<void> {
+  if (isDemoDataMode()) {
+    appendDemoAudit({
+      pharmacyId: entry.pharmacyId ?? null,
+      userId: entry.userId ?? null,
+      actorEmail: entry.actorEmail ?? null,
+      action: entry.action,
+      entityType: entry.entityType,
+      entityId: entry.entityId ?? null,
+      metadata: entry.metadata,
+      ipAddress: entry.ipAddress ?? null,
+    });
+    return;
+  }
+
   try {
     await prisma.auditLog.create({
       data: {
@@ -55,7 +70,6 @@ export async function writeAuditLog(entry: AuditLogInput): Promise<void> {
       },
     });
   } catch (err) {
-    // Audit failure must never leak secrets or crash caller
     console.error("[audit] Failed to write audit log:", err instanceof Error ? err.name : "unknown");
   }
 }

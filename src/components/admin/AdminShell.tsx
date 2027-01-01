@@ -123,6 +123,17 @@ export function AdminShell({ children }: { children: ReactNode }) {
     </div>
   );
 
+  async function handleResetDemo() {
+    if (!confirm("Reset all demo data back to the initial fictional pharmacies and inventory?")) return;
+    const res = await fetch("/api/demo/reset", { method: "POST" });
+    if (res.ok) {
+      toast.success("Demo data reset.");
+      window.location.reload();
+    } else {
+      toast.error("Unable to reset demo data.");
+    }
+  }
+
   return (
     <div className="flex min-h-screen bg-slate-50">
       {/* Desktop Sidebar */}
@@ -142,6 +153,17 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
+        <div className="bg-amber-50 border-b border-amber-200 px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900 no-print">
+          <span>
+            <strong>Demo Mode:</strong> Simulated persistence using fictional UP pharmacy data (no live MySQL connected).
+          </span>
+          <button
+            onClick={handleResetDemo}
+            className="rounded border border-amber-300 bg-white px-2 py-0.5 font-medium text-amber-900 hover:bg-amber-100"
+          >
+            Reset Demo Data
+          </button>
+        </div>
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 no-print">
           <div className="flex items-center gap-3">
             <button

@@ -95,6 +95,17 @@ export function SuperAdminShell({ children }: { children: ReactNode }) {
     </div>
   );
 
+  async function handleResetDemo() {
+    if (!confirm("Reset all demo data back to the initial fictional state?")) return;
+    const res = await fetch("/api/demo/reset", { method: "POST" });
+    if (res.ok) {
+      toast.success("Demo data reset.");
+      window.location.reload();
+    } else {
+      toast.error("Unable to reset demo data.");
+    }
+  }
+
   return (
     <div className="flex min-h-screen bg-slate-50">
       <aside className="hidden lg:block w-64 shrink-0 bg-slate-950 text-white sticky top-0 h-screen">
@@ -107,6 +118,17 @@ export function SuperAdminShell({ children }: { children: ReactNode }) {
         </div>
       )}
       <div className="flex-1 flex flex-col min-w-0">
+        <div className="bg-amber-50 border-b border-amber-200 px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+          <span>
+            <strong>Demo Mode:</strong> Velanture control plane running on simulated file-backed demo state.
+          </span>
+          <button
+            onClick={handleResetDemo}
+            className="rounded border border-amber-300 bg-white px-2 py-0.5 font-medium text-amber-900 hover:bg-amber-100"
+          >
+            Reset Demo Data
+          </button>
+        </div>
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button onClick={() => setOpen((v) => !v)} className="lg:hidden rounded-lg p-1.5 text-slate-700 hover:bg-slate-100">

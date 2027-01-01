@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 — 2027-01-02 (Demo QA & Security Pass)
+- Added persistent file-backed demo data layer (`src/lib/demo-store.ts`) so Public, Pharmacy Admin, and Velanture Super-Admin share consistent real-time mutations without a live MySQL server.
+- Added Demo Mode banners and one-click Reset Demo Data (`POST /api/demo/reset`) across Admin and Super-Admin consoles.
+- Routed `writeAuditLog` cleanly to demo audit logs in demo mode (eliminating `PrismaClientInitializationError` warnings on logout).
+- Switched CSV inventory export to a `fetch` blob download button with proper error feedback.
+- Executed Playwright Chromium E2E & responsive suite (`tests/e2e/demo-qa.spec.ts`): 8/8 passed including all 12 viewports (320px–1920px), RBAC `403`, IDOR `404`, DTO redaction, stock publication sync, and QR downloads.
+- Recorded `npm audit --omit=dev` findings honestly in `SECURITY_AUDIT.md`.
+
 ## 0.1.0 — 2027-01-02
 - Initialized `pharmaweb-platform` with Next.js 16.5 App Router, React 19, TypeScript strict mode, and Tailwind CSS v4.
 - Designed normalized 24-model MySQL 8+ Prisma schema with initial SQL migration and 3-pharmacy UP demo seed script.

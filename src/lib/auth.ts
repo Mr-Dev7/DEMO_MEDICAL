@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { cookies, headers } from "next/headers";
 import { prisma } from "./db";
 import { getSessionTtlHours, isCookieSecure } from "./env";
+import { getDemoState, isDemoDataMode, resolveDemoSession, saveDemoState } from "./demo-store";
 
 export const SESSION_COOKIE_NAME = "pharmaweb_session";
 
@@ -70,15 +71,30 @@ export async function createSession(userId: string, userAgent?: string | null): 
   const expiresAt = new Date(Date.now() + ttlHours * 60 * 60 * 1000);
   const ipAddress = await getClientIp();
 
-  await prisma.session.create({
-    data: {
+  if (isDemoDataMode()) {
+    const state = getDemoState();
+    state.sessions.push({
+      id: crypto.randomUUID(),
       userId,
       tokenHash,
       ipAddress,
       userAgent: userAgent ? userAgent.slice(0, 300) : null,
-      expiresAt,
-    },
-  });
+      expiresAt: expiresAt.toISOString(),
+      revokedAt: null,
+      createdAt: new Date().toISOString(),
+    });
+    saveDemoState(state);
+  } else {
+    await prisma.session.create({
+      data: {
+        userId,
+        tokenHash,
+        ipAddress,
+        userAgent: userAgent ? userAgent.slice(0, 300) : null,
+        expiresAt,
+      },
+    });
+  }
 
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, token, {
@@ -97,12 +113,21 @@ export async function destroySession(): Promise<void> {
   const raw = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (raw) {
     const tokenHash = hashToken(raw);
-    await prisma.session
-      .updateMany({
-        where: { tokenHash, revokedAt: null },
-        data: { revokedAt: new Date() },
-      })
-      .catch(() => {});
+    if (isDemoDataMode()) {
+      const state = getDemoState();
+      const s = state.sessions.find((x) => x.tokenHash === tokenHash && !x.revokedAt);
+      if (s) {
+        s.revokedAt = new Date().toISOString();
+        saveDemoState(state);
+      }
+    } else {
+      await prisma.session
+        .updateMany({
+          where: { tokenHash, revokedAt: null },
+          data: { revokedAt: new Date() },
+        })
+        .catch(() => {});
+    }
   }
   cookieStore.delete(SESSION_COOKIE_NAME);
 }
@@ -114,6 +139,9 @@ export async function getCurrentSession(): Promise<AuthenticatedSession | null> 
     if (!raw || raw.length < 32) return null;
 
     const tokenHash = hashToken(raw);
+    if (isDemoDataMode()) {
+      return resolveDemoSession(tokenHash);
+    }
     const session = await prisma.session.findUnique({
       where: { tokenHash },
       include: {

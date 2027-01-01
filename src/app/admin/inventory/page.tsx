@@ -84,8 +84,21 @@ export default function AdminInventoryPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => {
-              window.location.href = "/api/admin/inventory/export";
+            onClick={async () => {
+              const res = await fetch("/api/admin/inventory/export");
+              if (!res.ok) {
+                toast.error("Export failed. Please sign in again.");
+                return;
+              }
+              const blob = await res.blob();
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement("a");
+              link.href = url;
+              link.download = "pharmaweb-inventory-export.csv";
+              document.body.appendChild(link);
+              link.click();
+              link.remove();
+              URL.revokeObjectURL(url);
             }}
           >
             <Download className="h-4 w-4" /> Export CSV
