@@ -38,6 +38,7 @@ yarn-error.log*
 # uploads / runtime storage
 /storage/uploads/*
 !/storage/uploads/.gitkeep
+/storage/demo-state.json
 
 # vercel
 .vercel

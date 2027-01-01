@@ -13,6 +13,23 @@
 - **Upload Validation:** Explicit MIME allowlist (`image/jpeg`, `image/png`, `image/webp`), UUID filenames, and configurable byte limits.
 - **Audit Redaction:** `src/lib/audit.ts` recursively redacts sensitive keys (`password`, `token`, `secret`, `hash`, `cookie`).
 
+## Verified Demo-Mode vs Production Security Scope
+- **Verified in demo mode (Vitest + Playwright):**
+  - Unauthenticated access to `/api/admin/*` and `/api/super-admin/*` returns `401`.
+  - Pharmacy owner access to `/api/super-admin/*` returns `403` (RBAC).
+  - Cross-tenant inventory lookup (Lucknow owner requesting Varanasi item) returns `404` (IDOR blocked).
+  - Public medicine API excludes `batchNumber`, `purchaseCost`, `internalQuantity`, and `mrp`.
+  - Security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Content-Security-Policy`) confirmed on HTTP responses.
+  - CSV formula injection (CWE-1236) neutralization verified via unit test.
+  - Login rate limiting verified via unit test.
+- **Requires live database verification before production:**
+  - MySQL 8+ foreign key constraints, concurrent transaction isolation, and session table cleanup jobs.
+
+## `npm audit --omit=dev` Findings (8 total: 1 moderate, 7 high — breaking transitive upgrades)
+- `zod <4.6.6` (high — upgrade path is major `zod@4`).
+- `exceljs` transitive `unzipper <=0.12.4` (high) & `uuid <11.1.1` (moderate).
+- `prisma` 6.x transitive `deepmerge-ts <8.0.0` (high) & `effect <=3.22.0` (high — upgrade path is major `prisma@8`).
+
 ## Known Recommendations Before Production Launch
 1. Replace in-memory rate limiter (`src/lib/rate-limit.ts`) with Redis/Upstash for multi-instance deployments.
 2. Move file uploads from local `./storage/uploads` to private S3/R2 object storage with signed URLs.
