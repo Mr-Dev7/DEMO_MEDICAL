@@ -77,8 +77,8 @@ test.describe("PharmaWeb Demo QA & Security", () => {
     // Login via UI
     await page.goto("/admin/login");
     await page.getByLabel("Email Address").fill("owner.lucknow@pharmaweb.example");
-    await page.getByLabel("Password").fill("DemoPharmacy@2027");
-    await page.getByRole("button", { name: "Sign In" }).click();
+    await page.getByLabel("Password", { exact: true }).fill("DemoPharmacy@2027");
+    await page.getByRole("button", { name: /Sign In to Dashboard/i }).click();
     await expect(page).toHaveURL(/\/admin\/dashboard/);
     await expect(page.getByRole("heading", { name: /Shree Ganesh Medical Store/i })).toBeVisible();
 
@@ -128,7 +128,7 @@ test.describe("PharmaWeb Demo QA & Security", () => {
   test("Velanture super-admin E2E: login, overview, pharmacies, verification", async ({ page }) => {
     await page.goto("/super-admin/login");
     await page.getByLabel("Operator Email").fill("superadmin@velanture.example");
-    await page.getByLabel("Password").fill("VelantureAdmin@2027");
+    await page.getByLabel("Password", { exact: true }).fill("VelantureAdmin@2027");
     await page.getByRole("button", { name: /Sign In to Control Plane/i }).click();
     await expect(page).toHaveURL(/\/super-admin\/dashboard/);
     await expect(page.getByText("Kisan Seva Pharma Hub")).toBeVisible();

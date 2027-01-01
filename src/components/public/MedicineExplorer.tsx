@@ -2,9 +2,24 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { Search, LayoutGrid, List, ChevronLeft, ChevronRight, Clock } from "lucide-react";
-import { Input, Select, StatusBadge, Button, Card } from "@/components/ui";
+import { useSearchParams } from "next/navigation";
+import {
+  Search,
+  LayoutGrid,
+  List,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  SlidersHorizontal,
+  X,
+  Building2,
+  ArrowRight,
+  Package,
+  RotateCcw,
+} from "lucide-react";
+import { Input, Select, StatusBadge, Button, Card, Badge } from "@/components/ui";
 import { formatDateTime } from "@/lib/utils";
+import { getMedicineImage, MEDICINE_FALLBACK_IMAGE } from "@/lib/medicine-images";
 
 export interface ExplorerMedicine {
   id: string;
@@ -12,13 +27,35 @@ export interface ExplorerMedicine {
   name: string;
   brandName: string;
   genericName: string;
+  composition?: string | null;
   categoryName: string | null;
+  manufacturerName?: string | null;
   dosageForm: string | null;
   strength: string | null;
   packSize: string | null;
   availabilityStatus: string;
   publicQuantity: number | null;
   lastUpdatedAt: string;
+}
+
+function MedicineImage({ categoryName, dosageForm, alt }: { categoryName: string | null; dosageForm: string | null; alt: string }) {
+  const [src, setSrc] = useState(() => getMedicineImage(categoryName, dosageForm));
+  return (
+    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F3F8FA] border-b border-[#DCE7EE]">
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        onError={() => {
+          if (src !== MEDICINE_FALLBACK_IMAGE) setSrc(MEDICINE_FALLBACK_IMAGE);
+        }}
+        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+      <span className="absolute bottom-2 left-2 rounded-md bg-white/90 px-2 py-0.5 text-[10px] font-medium text-[#64748B] backdrop-blur-xs border border-[#DCE7EE]">
+        Illustrative image
+      </span>
+    </div>
+  );
 }
 
 export function MedicineExplorer({
@@ -28,133 +65,310 @@ export function MedicineExplorer({
   initialItems: ExplorerMedicine[];
   categories: string[];
 }) {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("");
-  const [availability, setAvailability] = useState("");
+  const searchParams = useSearchParams();
+  const [query, setQuery] = useState(searchParams.get("q") || "");
+  const [category, setCategory] = useState(searchParams.get("category") || "");
+  const [manufacturer, setManufacturer] = useState("");
+  const [availability, setAvailability] = useState(searchParams.get("availability") || "");
+  const [sortBy, setSortBy] = useState<"name-asc" | "name-desc" | "updated">("name-asc");
   const [view, setView] = useState<"grid" | "table">("grid");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [page, setPage] = useState(1);
   const pageSize = 9;
 
+  const manufacturers = useMemo(
+    () =>
+      Array.from(
+        new Set(initialItems.map((i) => i.manufacturerName).filter(Boolean) as string[]),
+      ).sort(),
+    [initialItems],
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return initialItems.filter((item) => {
-      if (category && item.categoryName !== category) return false;
+    const list = initialItems.filter((item) => {
+      if (category && (item.categoryName || "").toLowerCase() !== category.toLowerCase()) return false;
+      if (manufacturer && item.manufacturerName !== manufacturer) return false;
       if (availability && item.availabilityStatus !== availability) return false;
       if (!q) return true;
       return (
         item.name.toLowerCase().includes(q) ||
         item.genericName.toLowerCase().includes(q) ||
-        item.brandName.toLowerCase().includes(q)
+        item.brandName.toLowerCase().includes(q) ||
+        (item.composition || "").toLowerCase().includes(q)
       );
     });
-  }, [initialItems, query, category, availability]);
 
+    return [...list].sort((a, b) => {
+      if (sortBy === "name-desc") return b.name.localeCompare(a.name);
+      if (sortBy === "updated") return b.lastUpdatedAt.localeCompare(a.lastUpdatedAt);
+      return a.name.localeCompare(b.name);
+    });
+  }, [initialItems, query, category, manufacturer, availability, sortBy]);
+
+  const activeFilterCount = [category, manufacturer, availability].filter(Boolean).length;
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   const paginated = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
+  function resetFilters() {
+    setQuery("");
+    setCategory("");
+    setManufacturer("");
+    setAvailability("");
+    setSortBy("name-asc");
+    setPage(1);
+  }
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs lg:flex-row lg:items-center">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <Input
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Search by medicine name, generic name, or brand..."
-            className="pl-9"
-            aria-label="Search medicines"
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Select
-            value={category}
-            onChange={(e) => {
-              setCategory(e.target.value);
-              setPage(1);
-            }}
-            className="w-full sm:w-44"
-            aria-label="Filter by category"
-          >
-            <option value="">All Categories</option>
-            {categories.map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </Select>
-          <Select
-            value={availability}
-            onChange={(e) => {
-              setAvailability(e.target.value);
-              setPage(1);
-            }}
-            className="w-full sm:w-40"
-            aria-label="Filter by availability"
-          >
-            <option value="">All Statuses</option>
-            <option value="IN_STOCK">In Stock</option>
-            <option value="LOW_STOCK">Low Stock</option>
-            <option value="OUT_OF_STOCK">Out of Stock</option>
-            <option value="ON_ORDER">On Order</option>
-          </Select>
-          <div className="hidden sm:flex rounded-lg border border-slate-200 p-0.5">
+      {/* Category quick chips */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <button
+          onClick={() => { setCategory(""); setPage(1); }}
+          className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+            !category
+              ? "bg-[#102A43] text-white"
+              : "bg-white text-[#64748B] border border-[#DCE7EE] hover:border-[#087E8B] hover:text-[#087E8B]"
+          }`}
+        >
+          All Categories ({initialItems.length})
+        </button>
+        {categories.map((cat) => {
+          const active = category.toLowerCase() === cat.toLowerCase();
+          return (
             <button
-              onClick={() => setView("grid")}
-              className={`rounded-md p-1.5 ${view === "grid" ? "bg-emerald-50 text-emerald-800" : "text-slate-500"}`}
-              aria-label="Card view"
+              key={cat}
+              onClick={() => { setCategory(active ? "" : cat); setPage(1); }}
+              className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                active
+                  ? "bg-[#087E8B] text-white shadow-xs"
+                  : "bg-white text-[#102A43] border border-[#DCE7EE] hover:bg-[#E6F7F2] hover:border-[#087E8B]/40"
+              }`}
             >
-              <LayoutGrid className="h-4 w-4" />
+              {cat}
             </button>
-            <button
-              onClick={() => setView("table")}
-              className={`rounded-md p-1.5 ${view === "table" ? "bg-emerald-50 text-emerald-800" : "text-slate-500"}`}
-              aria-label="Table view"
-            >
-              <List className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
+          );
+        })}
       </div>
 
-      <p className="text-sm text-slate-600">
-        Showing <span className="font-semibold text-slate-900">{filtered.length}</span> publicly disclosed medicine records. Private procurement and batch numbers are never published.
-      </p>
+      {/* Search & Controls Bar */}
+      <Card className="p-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+            <Input
+              value={query}
+              onChange={(e) => { setQuery(e.target.value); setPage(1); }}
+              placeholder="Search medicine name, generic composition, or brand..."
+              className="pl-10"
+              aria-label="Search medicines"
+            />
+          </div>
 
+          <div className="flex items-center gap-2 lg:hidden">
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex-1 h-10"
+              onClick={() => setMobileFiltersOpen(true)}
+            >
+              <SlidersHorizontal className="h-4 w-4 text-[#087E8B]" />
+              Filters {activeFilterCount > 0 ? `(${activeFilterCount})` : ""}
+            </Button>
+            <Select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as "name-asc" | "name-desc" | "updated")}
+              className="flex-1 h-10 text-xs"
+              aria-label="Sort medicines"
+            >
+              <option value="name-asc">Name A–Z</option>
+              <option value="name-desc">Name Z–A</option>
+              <option value="updated">Recently Updated</option>
+            </Select>
+          </div>
+
+          <div className="hidden lg:flex items-center gap-2">
+            <Select
+              value={manufacturer}
+              onChange={(e) => { setManufacturer(e.target.value); setPage(1); }}
+              className="w-48"
+              aria-label="Filter by manufacturer"
+            >
+              <option value="">All Manufacturers</option>
+              {manufacturers.map((m) => (
+                <option key={m} value={m}>{m}</option>
+              ))}
+            </Select>
+            <Select
+              value={availability}
+              onChange={(e) => { setAvailability(e.target.value); setPage(1); }}
+              className="w-40"
+              aria-label="Filter by availability"
+            >
+              <option value="">All Statuses</option>
+              <option value="IN_STOCK">In Stock</option>
+              <option value="LOW_STOCK">Low Stock</option>
+              <option value="OUT_OF_STOCK">Out of Stock</option>
+              <option value="ON_ORDER">On Order</option>
+            </Select>
+            <Select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as "name-asc" | "name-desc" | "updated")}
+              className="w-40"
+              aria-label="Sort medicines"
+            >
+              <option value="name-asc">Sort: Name A–Z</option>
+              <option value="name-desc">Sort: Name Z–A</option>
+              <option value="updated">Sort: Updated</option>
+            </Select>
+            <div className="flex rounded-xl border border-[#DCE7EE] bg-[#F3F8FA] p-1">
+              <button
+                onClick={() => setView("grid")}
+                className={`rounded-lg p-1.5 transition-colors cursor-pointer ${view === "grid" ? "bg-white text-[#087E8B] shadow-xs" : "text-[#64748B]"}`}
+                aria-label="Card view"
+              >
+                <LayoutGrid className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => setView("table")}
+                className={`rounded-lg p-1.5 transition-colors cursor-pointer ${view === "table" ? "bg-white text-[#087E8B] shadow-xs" : "text-[#64748B]"}`}
+                aria-label="Table view"
+              >
+                <List className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {/* Mobile Filter Drawer */}
+      {mobileFiltersOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div className="fixed inset-0 bg-[#102A43]/50" onClick={() => setMobileFiltersOpen(false)} />
+          <div className="relative ml-auto flex h-full w-full max-w-xs flex-col bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#DCE7EE] pb-3">
+              <h3 className="font-bold text-[#102A43]">Filter Medicines</h3>
+              <button onClick={() => setMobileFiltersOpen(false)} className="rounded-lg p-1.5 hover:bg-[#F3F8FA]">
+                <X className="h-5 w-5 text-[#102A43]" />
+              </button>
+            </div>
+            <div className="flex-1 space-y-4 py-5 overflow-y-auto">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#102A43]">Category</label>
+                <Select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }}>
+                  <option value="">All Categories</option>
+                  {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#102A43]">Manufacturer</label>
+                <Select value={manufacturer} onChange={(e) => { setManufacturer(e.target.value); setPage(1); }}>
+                  <option value="">All Manufacturers</option>
+                  {manufacturers.map((m) => <option key={m} value={m}>{m}</option>)}
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#102A43]">Availability</label>
+                <Select value={availability} onChange={(e) => { setAvailability(e.target.value); setPage(1); }}>
+                  <option value="">All Statuses</option>
+                  <option value="IN_STOCK">In Stock</option>
+                  <option value="LOW_STOCK">Low Stock</option>
+                  <option value="OUT_OF_STOCK">Out of Stock</option>
+                  <option value="ON_ORDER">On Order</option>
+                </Select>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 border-t border-[#DCE7EE] pt-4">
+              <Button variant="outline" onClick={resetFilters}>Clear All</Button>
+              <Button onClick={() => setMobileFiltersOpen(false)}>Apply ({filtered.length})</Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Results summary */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[#64748B]">
+        <p>
+          Showing <span className="font-bold text-[#102A43]">{filtered.length}</span> publicly disclosed medicine records
+          {category ? (
+            <> in <span className="font-semibold text-[#087E8B]">{category}</span></>
+          ) : null}.
+        </p>
+        {(activeFilterCount > 0 || query) && (
+          <button
+            onClick={resetFilters}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#087E8B] hover:underline cursor-pointer"
+          >
+            <RotateCcw className="h-3.5 w-3.5" /> Reset filters
+          </button>
+        )}
+      </div>
+
+      {/* Results Grid / Table */}
       {paginated.length === 0 ? (
-        <Card className="p-10 text-center">
-          <p className="text-base font-medium text-slate-800">No medicines match your search criteria.</p>
-          <p className="mt-1 text-sm text-slate-500">Try clearing filters or searching by generic name.</p>
+        <Card className="p-12 text-center space-y-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E6F7F2] text-[#087E8B]">
+            <Package className="h-6 w-6" />
+          </div>
+          <p className="text-base font-bold text-[#102A43]">No medicines match your current filters.</p>
+          <p className="text-sm text-[#64748B]">Try searching by generic name or resetting category filters.</p>
+          <Button variant="secondary" size="sm" onClick={resetFilters}>Clear Filters</Button>
         </Card>
       ) : view === "grid" ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {paginated.map((med) => (
-            <Link key={med.id} href={`/medicines/${med.slug}`} className="group">
-              <Card className="h-full p-5 transition-colors hover:border-emerald-300">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="font-semibold text-slate-900 group-hover:text-emerald-800 transition-colors">
-                      {med.name}
-                    </h3>
-                    <p className="text-sm text-slate-600">{med.brandName}</p>
+            <Link key={med.id} href={`/medicines/${med.slug}`} className="group block">
+              <Card className="h-full overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-[#087E8B]/50 hover:shadow-[0_12px_28px_rgba(8,126,139,0.12)]">
+                <MedicineImage
+                  categoryName={med.categoryName}
+                  dosageForm={med.dosageForm}
+                  alt={`Illustrative photograph representing ${med.categoryName || "medicine"} category`}
+                />
+                <div className="p-5 flex-1 flex flex-col">
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <Badge variant="teal" className="text-[11px]">{med.categoryName || "General"}</Badge>
+                    <StatusBadge status={med.availabilityStatus} />
                   </div>
-                  <StatusBadge status={med.availabilityStatus} />
-                </div>
-                <p className="mt-3 text-xs text-slate-500">
-                  Generic: <span className="font-medium text-slate-700">{med.genericName}</span>
-                </p>
-                <div className="mt-2 flex flex-wrap gap-2 text-xs text-slate-500">
-                  {med.categoryName && (
-                    <span className="rounded bg-slate-100 px-2 py-0.5">{med.categoryName}</span>
-                  )}
-                  {med.packSize && (
-                    <span className="rounded bg-slate-100 px-2 py-0.5">{med.packSize}</span>
-                  )}
-                </div>
-                <div className="mt-4 flex items-center gap-1.5 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
-                  <Clock className="h-3.5 w-3.5" />
-                  <span>Updated {formatDateTime(med.lastUpdatedAt)}</span>
+                  <h3 className="text-base font-bold text-[#102A43] group-hover:text-[#087E8B] transition-colors leading-snug">
+                    {med.name}
+                  </h3>
+                  <p className="mt-0.5 text-xs font-medium text-[#059669]">{med.brandName}</p>
+
+                  <dl className="mt-3 space-y-1.5 text-xs text-[#64748B] flex-1">
+                    <div className="flex justify-between gap-2">
+                      <dt className="shrink-0">Generic:</dt>
+                      <dd className="text-right font-medium text-[#102A43] truncate">{med.genericName}</dd>
+                    </div>
+                    {med.strength && (
+                      <div className="flex justify-between gap-2">
+                        <dt>Strength:</dt>
+                        <dd className="font-medium text-[#102A43]">{med.strength}</dd>
+                      </div>
+                    )}
+                    {med.packSize && (
+                      <div className="flex justify-between gap-2">
+                        <dt>Pack Size:</dt>
+                        <dd className="font-medium text-[#102A43]">{med.packSize}</dd>
+                      </div>
+                    )}
+                    {med.manufacturerName && (
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <dt className="inline-flex items-center gap-1 shrink-0"><Building2 className="h-3 w-3" /> Mfr:</dt>
+                        <dd className="truncate text-[#102A43]">{med.manufacturerName}</dd>
+                      </div>
+                    )}
+                  </dl>
+
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#DCE7EE] pt-3 text-[11px] text-[#64748B]">
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5 text-[#087E8B]" />
+                      {formatDateTime(med.lastUpdatedAt)}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-[#087E8B] group-hover:translate-x-0.5 transition-transform">
+                      Details <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
                 </div>
               </Card>
             </Link>
@@ -162,31 +376,31 @@ export function MedicineExplorer({
         </div>
       ) : (
         <Card className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+          <table className="w-full text-left text-sm min-w-[720px]">
+            <thead className="border-b border-[#DCE7EE] bg-[#F3F8FA] text-xs font-bold uppercase tracking-wide text-[#102A43]">
               <tr>
-                <th className="px-4 py-3">Medicine</th>
-                <th className="px-4 py-3">Generic Name</th>
-                <th className="px-4 py-3">Category</th>
-                <th className="px-4 py-3">Pack Size</th>
-                <th className="px-4 py-3">Availability</th>
-                <th className="px-4 py-3">Updated</th>
+                <th className="px-4 py-3.5">Medicine</th>
+                <th className="px-4 py-3.5">Generic</th>
+                <th className="px-4 py-3.5">Category</th>
+                <th className="px-4 py-3.5">Strength / Pack</th>
+                <th className="px-4 py-3.5">Availability</th>
+                <th className="px-4 py-3.5">Updated</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#DCE7EE]">
               {paginated.map((med) => (
-                <tr key={med.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3">
-                    <Link href={`/medicines/${med.slug}`} className="font-medium text-emerald-800 hover:underline">
+                <tr key={med.id} className="hover:bg-[#F3F8FA]/60 transition-colors">
+                  <td className="px-4 py-3.5">
+                    <Link href={`/medicines/${med.slug}`} className="font-semibold text-[#087E8B] hover:underline">
                       {med.name}
                     </Link>
-                    <p className="text-xs text-slate-500">{med.brandName}</p>
+                    <p className="text-xs text-[#64748B]">{med.brandName}</p>
                   </td>
-                  <td className="px-4 py-3 text-slate-700">{med.genericName}</td>
-                  <td className="px-4 py-3 text-slate-600">{med.categoryName || "—"}</td>
-                  <td className="px-4 py-3 text-slate-600">{med.packSize || "—"}</td>
-                  <td className="px-4 py-3"><StatusBadge status={med.availabilityStatus} /></td>
-                  <td className="px-4 py-3 text-xs text-slate-500">{formatDateTime(med.lastUpdatedAt)}</td>
+                  <td className="px-4 py-3.5 text-[#102A43]">{med.genericName}</td>
+                  <td className="px-4 py-3.5"><Badge variant="teal">{med.categoryName || "General"}</Badge></td>
+                  <td className="px-4 py-3.5 text-xs text-[#64748B]">{[med.strength, med.packSize].filter(Boolean).join(" · ") || "—"}</td>
+                  <td className="px-4 py-3.5"><StatusBadge status={med.availabilityStatus} /></td>
+                  <td className="px-4 py-3.5 text-xs text-[#64748B]">{formatDateTime(med.lastUpdatedAt)}</td>
                 </tr>
               ))}
             </tbody>
@@ -195,9 +409,9 @@ export function MedicineExplorer({
       )}
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between pt-2">
-          <p className="text-xs text-slate-600">
-            Page {currentPage} of {totalPages}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+          <p className="text-xs text-[#64748B]">
+            Showing page <strong className="text-[#102A43]">{currentPage}</strong> of <strong className="text-[#102A43]">{totalPages}</strong>
           </p>
           <div className="flex items-center gap-2">
             <Button
@@ -219,6 +433,10 @@ export function MedicineExplorer({
           </div>
         </div>
       )}
+
+      <p className="text-[11px] text-[#64748B] text-center pt-2">
+        Photographs shown on demo medicine cards are illustrative category images and do not verify specific brands or stock counts. Private batch numbers and procurement data are never disclosed publicly.
+      </p>
     </div>
   );
 }

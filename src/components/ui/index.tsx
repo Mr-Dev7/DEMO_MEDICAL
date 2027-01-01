@@ -3,20 +3,29 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087E8B] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.99] cursor-pointer",
   {
     variants: {
       variant: {
-        default: "bg-emerald-700 text-white hover:bg-emerald-800 shadow-xs",
-        secondary: "bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200",
-        outline: "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50",
-        ghost: "text-slate-700 hover:bg-slate-100 hover:text-slate-900",
-        destructive: "bg-red-600 text-white hover:bg-red-700 shadow-xs",
+        default:
+          "bg-[#087E8B] text-white hover:bg-[#066570] shadow-[0_2px_8px_rgba(8,126,139,0.22)]",
+        emerald:
+          "bg-[#059669] text-white hover:bg-[#047857] shadow-[0_2px_8px_rgba(5,150,105,0.22)]",
+        navy:
+          "bg-[#102A43] text-white hover:bg-[#1E3A5F] shadow-sm",
+        secondary:
+          "bg-[#E6F7F2] text-[#066570] hover:bg-[#d1f0e6] border border-[#b7e4d6]",
+        outline:
+          "border border-[#DCE7EE] bg-white text-[#102A43] hover:bg-[#F3F8FA] hover:border-[#087E8B]/40",
+        ghost:
+          "text-[#102A43] hover:bg-[#E6F7F2]/70 hover:text-[#087E8B]",
+        destructive:
+          "bg-red-600 text-white hover:bg-red-700 shadow-xs",
       },
       size: {
         default: "h-10 px-4 py-2",
-        sm: "h-8 px-3 text-xs",
-        lg: "h-11 px-6 text-base",
+        sm: "h-9 px-3 text-xs rounded-lg",
+        lg: "h-12 px-6 text-base",
         icon: "h-10 w-10",
       },
     },
@@ -49,7 +58,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border border-slate-200 bg-white shadow-xs",
+        "rounded-2xl border border-[#DCE7EE] bg-white shadow-[0_1px_3px_rgba(16,42,67,0.04),0_6px_20px_rgba(16,42,67,0.03)]",
         className,
       )}
       {...props}
@@ -61,7 +70,7 @@ export function CardHeader({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("p-5 pb-3", className)} {...props} />;
+  return <div className={cn("p-5 sm:p-6 pb-3", className)} {...props} />;
 }
 
 export function CardTitle({
@@ -70,7 +79,7 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn("text-base font-semibold tracking-tight text-slate-900", className)}
+      className={cn("text-base font-bold tracking-tight text-[#102A43]", className)}
       {...props}
     />
   );
@@ -80,20 +89,21 @@ export function CardContent({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("p-5 pt-0", className)} {...props} />;
+  return <div className={cn("p-5 sm:p-6 pt-0", className)} {...props} />;
 }
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset",
+  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset whitespace-nowrap",
   {
     variants: {
       variant: {
-        emerald: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+        emerald: "bg-[#E6F7F2] text-[#047857] ring-[#a7f3d0]",
+        teal: "bg-[#e6f4f6] text-[#087E8B] ring-[#b6dde2]",
         amber: "bg-amber-50 text-amber-800 ring-amber-200",
-        red: "bg-red-50 text-red-800 ring-red-200",
-        slate: "bg-slate-100 text-slate-700 ring-slate-200",
-        teal: "bg-teal-50 text-teal-800 ring-teal-200",
-        blue: "bg-blue-50 text-blue-800 ring-blue-200",
+        red: "bg-red-50 text-red-700 ring-red-200",
+        slate: "bg-slate-100 text-[#64748B] ring-slate-200",
+        navy: "bg-[#102A43] text-white ring-[#102A43]",
+        blue: "bg-sky-50 text-sky-800 ring-sky-200",
       },
     },
     defaultVariants: {
@@ -117,7 +127,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      "flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:border-emerald-600 disabled:cursor-not-allowed disabled:opacity-50",
+      "flex h-11 w-full rounded-xl border border-[#DCE7EE] bg-white px-3.5 py-2 text-sm text-[#102A43] placeholder:text-[#94A3B8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087E8B] focus-visible:border-[#087E8B] disabled:cursor-not-allowed disabled:opacity-50",
       className,
     )}
     {...props}
@@ -132,7 +142,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      "flex min-h-[88px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:border-emerald-600 disabled:cursor-not-allowed disabled:opacity-50",
+      "flex min-h-[96px] w-full rounded-xl border border-[#DCE7EE] bg-white px-3.5 py-2.5 text-sm text-[#102A43] placeholder:text-[#94A3B8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087E8B] focus-visible:border-[#087E8B] disabled:cursor-not-allowed disabled:opacity-50",
       className,
     )}
     {...props}
@@ -147,7 +157,7 @@ export const Select = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      "flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:border-emerald-600 disabled:cursor-not-allowed disabled:opacity-50",
+      "flex h-11 w-full rounded-xl border border-[#DCE7EE] bg-white px-3.5 py-2 text-sm text-[#102A43] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087E8B] focus-visible:border-[#087E8B] disabled:cursor-not-allowed disabled:opacity-50",
       className,
     )}
     {...props}
@@ -161,7 +171,7 @@ export function Label({
 }: React.LabelHTMLAttributes<HTMLLabelElement>) {
   return (
     <label
-      className={cn("text-sm font-medium text-slate-700 leading-none", className)}
+      className={cn("text-sm font-semibold text-[#102A43] leading-none", className)}
       {...props}
     />
   );
@@ -170,16 +180,36 @@ export function Label({
 export function StatusBadge({ status }: { status: string }) {
   const s = status.toUpperCase();
   if (s === "IN_STOCK" || s === "ACTIVE" || s === "VERIFIED" || s === "PUBLISHED") {
-    return <Badge variant="emerald">{s.replace(/_/g, " ")}</Badge>;
+    return (
+      <Badge variant="emerald">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
+        {s.replace(/_/g, " ")}
+      </Badge>
+    );
   }
   if (s === "LOW_STOCK" || s === "PENDING" || s === "PENDING_VERIFICATION" || s === "UNDER_REVIEW") {
-    return <Badge variant="amber">{s.replace(/_/g, " ")}</Badge>;
+    return (
+      <Badge variant="amber">
+        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+        {s.replace(/_/g, " ")}
+      </Badge>
+    );
   }
   if (s === "OUT_OF_STOCK" || s === "REJECTED" || s === "EXPIRED" || s === "SUSPENDED") {
-    return <Badge variant="red">{s.replace(/_/g, " ")}</Badge>;
+    return (
+      <Badge variant="red">
+        <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+        {s.replace(/_/g, " ")}
+      </Badge>
+    );
   }
   if (s === "ON_ORDER") {
-    return <Badge variant="teal">{s.replace(/_/g, " ")}</Badge>;
+    return (
+      <Badge variant="teal">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#087E8B]" />
+        {s.replace(/_/g, " ")}
+      </Badge>
+    );
   }
   return <Badge variant="slate">{s.replace(/_/g, " ")}</Badge>;
 }
