@@ -39,6 +39,7 @@ yarn-error.log*
 /storage/uploads/*
 !/storage/uploads/.gitkeep
 /storage/demo-state.json
+/storage/.pharmaweb-server.pid
 
 # vercel
 .vercel
