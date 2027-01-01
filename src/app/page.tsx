@@ -17,6 +17,7 @@ import {
   Building2,
   RefreshCw,
   HelpCircle,
+  FileText,
 } from "lucide-react";
 import { resolvePublicSite } from "@/lib/public-page-data";
 import { PublicSiteFrame } from "@/components/public/PublicSiteFrame";
@@ -96,11 +97,116 @@ export default async function HomePage() {
     >
       {/* 1. Hero Section */}
       <section className="relative overflow-hidden border-b border-[#DCE7EE] bg-medical-grid">
-        <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#087E8B]/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#059669]/10 blur-3xl" />
+        <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#087E8B]/10 blur-3xl hidden md:block" />
+        <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#059669]/10 blur-3xl hidden md:block" />
 
-        <div className="relative mx-auto grid grid-cols-1 max-w-7xl items-center gap-8 lg:gap-10 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
-          <div className="min-w-0 space-y-5 sm:space-y-6 lg:col-span-7 animate-fade-up">
+        {/* Mobile Hero (< 768px): Compact Healthcare E-Commerce App Layout (No 3D Visual) */}
+        <div className="relative mx-auto max-w-lg px-4 pt-5 pb-6 md:hidden space-y-4">
+          <div className="space-y-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#059669]/25 bg-[#E6F7F2] px-2.5 py-1 text-[11px] font-semibold text-[#059669]">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+              Verified Pharmacy Portal
+            </span>
+
+            <h1 className="text-[1.6rem] leading-[1.18] font-extrabold tracking-tight text-[#102A43]">
+              Your Pharmacy.{" "}
+              <span className="text-[#087E8B]">Clear Information.</span>{" "}
+              Trusted Care.
+            </h1>
+
+            <p className="text-[13px] leading-relaxed text-[#64748B]">
+              Check medicine availability, verify licence details, and meet the registered pharmacist at{" "}
+              <strong className="font-semibold text-[#102A43]">{pharmacy.name}</strong>.
+            </p>
+          </div>
+
+          {/* Primary Focal Point: Medicine Search */}
+          <form
+            action="/medicines"
+            method="GET"
+            className="rounded-2xl border border-[#DCE7EE] bg-white p-3 shadow-[0_6px_24px_rgba(16,42,67,0.06)] space-y-2.5"
+          >
+            <label
+              htmlFor="mobile-hero-search"
+              className="flex items-center gap-1.5 text-xs font-semibold text-[#102A43]"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
+              Find available medicines
+            </label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#087E8B]" />
+              <input
+                id="mobile-hero-search"
+                name="q"
+                type="search"
+                placeholder="Search medicines, brands or generic names"
+                className="h-11 w-full rounded-xl border border-[#DCE7EE] bg-[#F3F8FA] pl-9.5 pr-3 text-[13px] text-[#102A43] placeholder:text-[#64748B] focus:border-[#087E8B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087E8B]/20"
+              />
+            </div>
+            <Button
+              type="submit"
+              variant="default"
+              className="h-11 w-full rounded-xl bg-[#087E8B] hover:bg-[#066974] text-sm font-semibold shadow-xs"
+            >
+              Search Medicines <ArrowRight className="h-4 w-4" />
+            </Button>
+          </form>
+
+          {/* Compact 2x2 Quick-Access Grid */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <Link
+              href="/medicines"
+              className="flex items-center gap-2.5 rounded-xl border border-[#DCE7EE] bg-white px-3 py-2.5 shadow-xs active:scale-[0.99] transition-transform min-w-0"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#e6f4f6] text-[#087E8B]">
+                <Pill className="h-4 w-4" />
+              </span>
+              <span className="text-[12px] font-semibold text-[#102A43] leading-tight">
+                Browse Medicines
+              </span>
+            </Link>
+
+            <Link
+              href="/pharmacy-details"
+              className="flex items-center gap-2.5 rounded-xl border border-[#DCE7EE] bg-white px-3 py-2.5 shadow-xs active:scale-[0.99] transition-transform min-w-0"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E6F7F2] text-[#059669]">
+                <FileBadge2 className="h-4 w-4" />
+              </span>
+              <span className="text-[12px] font-semibold text-[#102A43] leading-tight">
+                Pharmacy Details
+              </span>
+            </Link>
+
+            <Link
+              href="/pharmacist"
+              className="flex items-center gap-2.5 rounded-xl border border-[#DCE7EE] bg-white px-3 py-2.5 shadow-xs active:scale-[0.99] transition-transform min-w-0"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E6F7F2] text-[#059669]">
+                <UserCheck className="h-4 w-4" />
+              </span>
+              <span className="text-[12px] font-semibold text-[#102A43] leading-tight">
+                Verify Pharmacist
+              </span>
+            </Link>
+
+            <Link
+              href="/price-list"
+              className="flex items-center gap-2.5 rounded-xl border border-[#DCE7EE] bg-white px-3 py-2.5 shadow-xs active:scale-[0.99] transition-transform min-w-0"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#e6f4f6] text-[#087E8B]">
+                <FileText className="h-4 w-4" />
+              </span>
+              <span className="text-[12px] font-semibold text-[#102A43] leading-tight">
+                View Price List
+              </span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Tablet & Desktop Hero (>= 768px): Preserved 3D Capsule Visual */}
+        <div className="relative mx-auto hidden max-w-7xl items-center gap-8 lg:gap-10 px-6 py-12 md:grid md:grid-cols-12 lg:px-8 lg:py-20">
+          <div className="min-w-0 space-y-5 sm:space-y-6 md:col-span-7 animate-fade-up">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="emerald" className="py-1 px-3">
                 <ShieldCheck className="h-3.5 w-3.5" />
@@ -163,7 +269,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="min-w-0 lg:col-span-5">
+          <div className="min-w-0 md:col-span-5">
             <div className="relative rounded-3xl border border-[#DCE7EE] bg-gradient-to-br from-white via-[#F3F8FA] to-[#E6F7F2]/70 p-4 shadow-[0_12px_40px_rgba(8,126,139,0.10)]">
               <Hero3DWrapper />
               <div className="mt-2 flex items-center justify-between px-2 text-[11px] text-[#64748B]">

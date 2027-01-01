@@ -49,18 +49,28 @@ export function Hero3DWrapper() {
   const [contextLost, setContextLost] = useState(false);
 
   useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mqDesktop = window.matchMedia("(min-width: 768px)");
+    const mqReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const evaluate = () => {
       const isLowPower =
         typeof navigator !== "undefined" &&
         "hardwareConcurrency" in navigator &&
         navigator.hardwareConcurrency <= 2;
 
-      if (!prefersReduced && !isLowPower && canUseWebGL()) {
-        setEnable3D(true);
-      }
-    });
-    return () => cancelAnimationFrame(id);
+      setEnable3D(
+        mqDesktop.matches && !mqReduced.matches && !isLowPower && canUseWebGL(),
+      );
+    };
+
+    const id = requestAnimationFrame(evaluate);
+    mqDesktop.addEventListener("change", evaluate);
+    mqReduced.addEventListener("change", evaluate);
+    return () => {
+      cancelAnimationFrame(id);
+      mqDesktop.removeEventListener("change", evaluate);
+      mqReduced.removeEventListener("change", evaluate);
+    };
   }, []);
 
   const fallback = (
