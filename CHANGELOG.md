@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — 2027-01-02 (Complete UI/UX Revamp)
+- Applied cohesive medical palette (`#087E8B`, `#059669`, `#102A43`, `#F3F8FA`, `#E6F7F2`, `#64748B`) across Tailwind v4 `@theme` tokens and UI primitives.
+- Added local studio-lit medicine category photographs under `public/images/medicines/` with illustrative labels and offline fallback.
+- Completely redesigned the Public Homepage (`/`), Medicine Directory (`/medicines?category=Antibiotics` with manufacturer filter, sorting, mobile filter drawer), Pharmacy Admin shell/login/dashboard, and Velanture Super-Admin shell/login/dashboard/settings.
+- Added password visibility toggles and split-screen layouts on both admin login portals.
+- Added collapsible desktop sidebars and mobile drawer navigation across Admin and Super-Admin shells.
+- Verified zero console errors and zero broken images across desktop and mobile Playwright screenshots; fixed `320px` trust-strip truncation overflow.
+
 ## 0.1.1 — 2027-01-02 (Demo QA & Security Pass)
 - Added persistent file-backed demo data layer (`src/lib/demo-store.ts`) so Public, Pharmacy Admin, and Velanture Super-Admin share consistent real-time mutations without a live MySQL server.
 - Added Demo Mode banners and one-click Reset Demo Data (`POST /api/demo/reset`) across Admin and Super-Admin consoles.
