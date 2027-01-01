@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 — 2027-01-02 (Branding Update & 24-Viewport Responsive Pass)
+- Renamed primary demo pharmacy display name to **Velanture Demo Medical Store** (preserving slug `shree-ganesh-medical-lucknow`, tenant ID, QR URLs, and demo login credentials).
+- Added fluid `clamp()` typography, `100dvh`, safe-area insets, and `overflow-x: clip` in `src/app/globals.css`.
+- Fixed `320px` hero grid column clipping (`grid-cols-1` + `min-w-0`), made 3D capsule height fluid, and ensured QR posters fit compact phones.
+- Verified 24 viewport widths (`320px`–`3440px`) plus landscape orientations via Playwright with zero overflow and zero console errors.
+
 ## 0.2.0 — 2027-01-02 (Complete UI/UX Revamp)
 - Applied cohesive medical palette (`#087E8B`, `#059669`, `#102A43`, `#F3F8FA`, `#E6F7F2`, `#64748B`) across Tailwind v4 `@theme` tokens and UI primitives.
 - Added local studio-lit medicine category photographs under `public/images/medicines/` with illustrative labels and offline fallback.

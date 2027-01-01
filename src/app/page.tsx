@@ -99,8 +99,8 @@ export default async function HomePage() {
         <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#087E8B]/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#059669]/10 blur-3xl" />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
-          <div className="space-y-6 lg:col-span-7 animate-fade-up">
+        <div className="relative mx-auto grid grid-cols-1 max-w-7xl items-center gap-8 lg:gap-10 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
+          <div className="min-w-0 space-y-5 sm:space-y-6 lg:col-span-7 animate-fade-up">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="emerald" className="py-1 px-3">
                 <ShieldCheck className="h-3.5 w-3.5" />
@@ -112,7 +112,7 @@ export default async function HomePage() {
               </Badge>
             </div>
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-[#102A43] sm:text-5xl lg:text-[54px] leading-[1.1]">
+            <h1 className="fluid-hero-title font-extrabold text-[#102A43] break-words">
               Trusted Care,{" "}
               <span className="text-[#087E8B]">Transparent</span> Pharmacy Information
             </h1>
@@ -163,7 +163,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <div className="relative rounded-3xl border border-[#DCE7EE] bg-gradient-to-br from-white via-[#F3F8FA] to-[#E6F7F2]/70 p-4 shadow-[0_12px_40px_rgba(8,126,139,0.10)]">
               <Hero3DWrapper />
               <div className="mt-2 flex items-center justify-between px-2 text-[11px] text-[#64748B]">

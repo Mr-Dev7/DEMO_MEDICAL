@@ -173,7 +173,7 @@ async function main() {
   const pharmacies = [
     {
       slug: "shree-ganesh-medical-lucknow",
-      name: "Shree Ganesh Medical Store",
+      name: "Velanture Demo Medical Store",
       type: PharmacyType.RETAIL,
       status: PharmacyStatus.ACTIVE,
       city: "Lucknow",
@@ -182,7 +182,7 @@ async function main() {
       addressLine2: "Near Patrakarpuram Crossing",
       postalCode: "226010",
       phone: "+91 522 000 0101",
-      email: "contact@shreeganesh-demo.example",
+      email: "contact@velanturedemo-medical.example",
       licenceHolder: "Ramesh Kumar Verma (Demo)",
       licenceNumber: "DEMO-UP-LKO-20B-00101",
       pharmacistName: "Anil Kumar Sharma (Demo)",
